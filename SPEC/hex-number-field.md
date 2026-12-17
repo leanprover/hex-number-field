@@ -380,6 +380,14 @@ canonical representative and every checked failure.
 
 `AlgebraicRoot.exact?` factors `a.p`, selects the unique irreducible factor whose
 isolated root agrees with `a.rep`, and returns that factor in canonical form.
+Before isolating a proper factor, `exactFactor?` rejects it when the `T₀` test
+`rootFree` certifies that `a.rep`'s circumscribed disc contains none of its
+roots. A rejected factor costs one exclusion test (a Taylor shift, preceded by
+soft Graeffe passes for large factors) instead of a complete isolation, so a
+linear factor listed after a large irreducible one no longer pays for that
+factor's isolation. An inconclusive test falls through to complete isolation.
+The selected root lies in that disc, so the test never rejects the matching
+factor (`exactFactor?_isSome`).
 It reruns `ZPoly.isIrreducible` and the decidable `HasOnlySimpleRoots` check on
 the normalized factor; successful branches carry the resulting equality and
 squarefreeness proofs into the private `AlgebraicNumber` constructor.
@@ -630,9 +638,12 @@ for the retained search-strategy benchmark arm.
 
 `realCompare a b`, for real `a` and `b`, is `.eq` when `a == b` and otherwise
 first compares the stored real-coordinate intervals. Only overlap triggers
-computation of the product-polynomial separation bound and geometric refinement,
-threading the refined representatives. Targets double from the smaller stored
-precision (clamped to one), capped at `separationPrec (a.p * b.p) + 1`.
+computation of the product-polynomial separation bound and refinement,
+threading the refined representatives. The first target doubles the smaller
+stored precision (clamped to one); each later target is `nextTarget`, the
+modelled precision one refinement round reaches from the coarser refined
+square, `2·prec - 5`, at least one more than the previous target while that is
+below the cap. Targets are capped at `separationPrec (a.p * b.p) + 1`.
 Structural fuel bounds the search; failure or inconclusive final intervals use
 the reference centre comparison at `separationPrec (a.p * b.p)`.
 The companion proves every successful interval decision and the complete
